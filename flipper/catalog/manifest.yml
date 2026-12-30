@@ -1,0 +1,14 @@
+# To copy to applications/Tools/claude_quotas/manifest.yml in flipper-application-catalog.
+# See PUBLIER.md.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MrOlim7/claude-quotas-flipper.git
+    commit_sha: REPLACE_WITH_THE_FULL_COMMIT_HASH
+    subdir: flipper
+description: "@catalog/description.md"
+changelog: "@catalog/changelog.md"
+screenshots:
+  - catalog/quotas.png
+  - catalog/used.png
+  - catalog/reset.png

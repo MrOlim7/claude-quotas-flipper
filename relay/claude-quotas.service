@@ -1,0 +1,16 @@
+[Unit]
+Description=Claude Quotas Wi-Fi relay
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Contains RELAY_BIND=<address of this server on your network>
+EnvironmentFile=%h/.config/claude-quotas/network.env
+WorkingDirectory=%h/claude-quotas/relay
+ExecStart=/usr/bin/python3 relay.py serve --bind ${RELAY_BIND}
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

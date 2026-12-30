@@ -1,0 +1,13 @@
+App(
+    appid="claude_quotas",
+    name="Claude Quotas",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="claude_quotas_app",
+    stack_size=3 * 1024,
+    fap_category="Tools",
+    fap_version="1.0",
+    fap_author="MrOlim7",
+    fap_icon="quota.png",
+    fap_description="Claude 5-hour and weekly usage limits",
+    fap_weburl="https://github.com/MrOlim7/claude-quotas-flipper",
+)

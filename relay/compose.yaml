@@ -1,0 +1,23 @@
+name: claude-quotas
+
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Address of this server on your network. Never expose this port to the internet.
+      - "${RELAY_BIND:?Set RELAY_BIND in the .env file}:8766:8766"
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 128
+
+volumes:
+  data:
