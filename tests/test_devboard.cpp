@@ -70,14 +70,15 @@ static void testRelayOutcome() {
 static void testRelayUrl() {
     char host[20];
     uint16_t port = 0;
-    assert(parseRelayUrl("https://192.168.1.20:8766/v1/quotas", host, sizeof(host), port));
-    assert(strcmp(host, "192.168.1.20") == 0 && port == 8766);
-    assert(parseRelayUrl("https://quota.home.arpa/v1/quotas", host, sizeof(host), port));
-    assert(strcmp(host, "quota.home.arpa") == 0 && port == 443);
+    const char* path = "";
+    assert(parseRelayUrl("https://192.168.1.20:8766/v1/quotas", host, sizeof(host), port, path));
+    assert(strcmp(host, "192.168.1.20") == 0 && port == 8766 && strcmp(path, "/v1/quotas") == 0);
+    assert(parseRelayUrl("https://quota.home.arpa/v1/quotas", host, sizeof(host), port, path));
+    assert(strcmp(host, "quota.home.arpa") == 0 && port == 443 && strcmp(path, "/v1/quotas") == 0);
     for (const char* url : {"http://a/v1", "https:///v1", "https://a", "https://a:0/v1", "https://a:/v1",
                             "https://a:65536/v1", "https://a:99999999999/v1", "https://a:1x/v1",
                             "https://a-name-of-20-letters/v1"}) {
-        assert(!parseRelayUrl(url, host, sizeof(host), port));
+        assert(!parseRelayUrl(url, host, sizeof(host), port, path));
     }
 
     uint8_t address[4];

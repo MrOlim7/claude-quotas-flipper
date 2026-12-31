@@ -227,7 +227,8 @@ Outcome askRelay(const Profile& profile, char* body, size_t& length) {
     length = 0;
     char host[254];
     uint16_t port;
-    if (!parseRelayUrl(profile.settings.url.c_str(), host, sizeof(host), port)) {
+    const char* path;
+    if (!parseRelayUrl(profile.settings.url.c_str(), host, sizeof(host), port, path)) {
         return Outcome::failure(BoardError::Setup);
     }
     CertificateCheck check;
@@ -255,7 +256,8 @@ Outcome askRelay(const Profile& profile, char* body, size_t& length) {
     http.setTimeout(kSocketSeconds * 1000);
     http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
     http.useHTTP10(true);
-    if (!http.begin(tls, profile.settings.url)) return Outcome::failure(BoardError::Relay);
+    // Not begin(tls, url): it takes this first host for a change of host and closes the connection.
+    if (!http.begin(tls, host, port, path, true)) return Outcome::failure(BoardError::Relay);
     http.addHeader("Authorization", "Bearer " + profile.settings.token);
     if (profile.detailed) http.addHeader("Quota-Detail", "models");
 

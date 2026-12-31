@@ -71,40 +71,4 @@ private:
     std::string text_;
 };
 
-constexpr int SERIAL_8N1 = 0;
-class SerialPort {
-public:
-    std::deque<char> input;
-    std::string output;
-    void begin(int, int = 0, int = 0, int = 0) {}
-    void setRxBufferSize(size_t) {}
-    int available() { return (int)input.size(); }
-    int read() {
-        const char byte = input.front();
-        input.pop_front();
-        return byte;
-    }
-    void write(const uint8_t* data, size_t size) { output.append((const char*)data, size); }
-    void println(const char* text) { output += std::string(text) + "\r\n"; }
-    void __attribute__((format(printf, 2, 3))) printf(const char* format, ...) {
-        char text[512];
-        va_list arguments;
-        va_start(arguments, format);
-        vsnprintf(text, sizeof(text), format, arguments);
-        va_end(arguments);
-        output += text;
-    }
-};
-extern SerialPort Serial, Serial1;
-
-/* Status LED. */
-constexpr int HIGH = 1, OUTPUT = 1, ESP_OK = 0, portMAX_DELAY = 0;
-typedef void* SemaphoreHandle_t;
-inline SemaphoreHandle_t xSemaphoreCreateMutex() { return nullptr; }
-inline void xSemaphoreTake(SemaphoreHandle_t, int) {}
-inline void xSemaphoreGive(SemaphoreHandle_t) {}
-inline void digitalWrite(int, int) {}
-inline void pinMode(int, int) {}
-inline int ledcSetup(int, int, int) { return 1; }
-inline void ledcWrite(int, int) {}
-inline void ledcAttachPin(int, int) {}
+#include "hardware.h"

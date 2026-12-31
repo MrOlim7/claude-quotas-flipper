@@ -71,8 +71,9 @@ inline Outcome relayOutcome(const char* tag, bool detailed, int status, const ch
     return Outcome::failure(BoardError::Answer);
 }
 
-// Splits https://host[:port]/path. `host` receives a terminated copy.
-inline bool parseRelayUrl(const char* url, char* host, size_t hostSize, uint16_t& port) {
+// Splits https://host[:port]/path. `host` receives a terminated copy, `path` points into `url`.
+inline bool parseRelayUrl(const char* url, char* host, size_t hostSize, uint16_t& port,
+                          const char*& path) {
     static const char scheme[] = "https://";
     if (strncmp(url, scheme, sizeof(scheme) - 1) != 0) return false;
     url += sizeof(scheme) - 1;
@@ -90,6 +91,7 @@ inline bool parseRelayUrl(const char* url, char* host, size_t hostSize, uint16_t
         }
     }
     port = static_cast<uint16_t>(number);
+    path = url;
     return number > 0 && *url == '/';
 }
 

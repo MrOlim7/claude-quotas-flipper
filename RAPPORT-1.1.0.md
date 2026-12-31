@@ -15,6 +15,16 @@ Ce rapport dit ce qui a changé et pourquoi, ce qui a été vérifié et comment
 
 Les tests refusent un certificat d'une autre adresse, d'une autre autorité ou expiré. En retirant volontairement la comparaison, ou en levant toutes les erreurs, ces tests échouent bien.
 
+### Régression trouvée au premier essai matériel
+
+Le premier firmware 1.1.0 ouvrait et vérifiait bien la connexion, puis `relay.py board test` s'arrêtait sur `network fail -1`. Claude **et** Codex étaient touchés en Wi-Fi.
+
+**Cause.** Le firmware 1.1 ouvre lui-même la connexion TLS, puis la confie à `HTTPClient`. Or `begin(client, url)` d'Arduino ESP32 2.0.17 passe par `beginInternal()`, qui compare le nom demandé à celui de la requête précédente. Sur un objet neuf, ce nom est vide : il voit un changement de serveur et ferme la connexion. `GET()` essaie alors d'en ouvrir une autre, sans l'autorité du relais, et le framework la refuse avec `-1`. Aucune donnée n'est partie sans vérification.
+
+**Correction.** `begin(client, hôte, port, chemin, true)` enregistre seulement ses arguments et garde la connexion vérifiée. Rien ne change dans les contrôles TLS. Si la connexion se perd avant la requête, une seconde reste refusée.
+
+**Pourquoi les tests ne l'avaient pas vue.** Leur imitation de `HTTPClient` ne fermait pas la connexion. `test_https.py` fait maintenant tourner le firmware avec les vrais `HTTPClient`, `WiFiClientSecure`, `ssl_client` et Mbed TLS, contre le vrai relais. Avec l'ancien code, il échoue avec le même message que la carte. L'imitation rapide a aussi été corrigée, et les deux tournent à chaque envoi sur GitHub.
+
 ## 2. Ce que renvoie vraiment Claude Code
 
 Étudié avec le vrai Claude Code 2.1.358, un faux serveur local et un faux compte.
@@ -53,10 +63,12 @@ Les tests refusent un certificat d'une autre adresse, d'une autre autorité ou e
 
 | Vérification | Résultat |
 | --- | --- |
-| Tests automatiques, Python 3.9 et 3.13 (38 en version 1.0) | 78 réussis, dont 4 échanges TLS avec le vrai Mbed TLS 2.28.7 |
+| Tests automatiques, Python 3.9 et 3.13 (38 en version 1.0) | 82 réussis, dont 8 avec le vrai Mbed TLS 2.28.7 |
 | Image Docker et installateur réels | 10 réussis : santé, HTTPS, jetons invalides, démonstration, persistance, sauvegarde, renouvellement, mise à jour, retour arrière, vrai Claude Code sans compte |
 | Relais 1.0 installé à la main puis `install.sh update` et `rollback` | Réussi, même jeton et même certificat |
 | Vrai firmware de la Devboard sur une carte simulée | Réussi, y compris Codex seul, passage d'une application à l'autre et configuration Codex |
+| Firmware avec les vraies bibliothèques réseau d'Arduino ESP32 2.0.17 | Réussi avec une adresse et un nom, mauvais jeton, mauvais certificat, connexion perdue |
+| Les deux profils sur la même carte simulée, avec le relais Codex Quotas d'origine | Réussi, lectures alternées |
 | Écrans | 82 944 combinaisons sans chevauchement ni texte coupé |
 | Détecteurs d'erreurs mémoire (ASan, UBSan) | Aucune erreur, application et firmware |
 | Compilation Flipper | Firmware officiel stable et rc (API 88.2), Momentum mntm-012 (API 87.1) |
@@ -68,7 +80,7 @@ Application : 5,6 Ko de code, fichier de 13 Ko (11 Ko en 1.0).
 
 ## 6. Pas vérifié
 
-**Aucun essai matériel n'a été fait pour la 1.1.0.** Le Flipper et la Devboard ont été simulés, et aucun vrai compte Claude n'a été utilisé. À essayer :
+**Le firmware corrigé n'a pas encore été essayé sur une vraie carte.** Le premier essai matériel, avec le firmware précédent, a montré que le relais Docker fonctionne, que les deux profils sont conservés, et que le Wi-Fi, l'heure, le DNS et le certificat sont acceptés. Il s'est arrêté sur la régression décrite plus haut. Reste à essayer :
 
 - [ ] USB et Wi-Fi sur le vrai Flipper, tous les boutons, sortie propre.
 - [ ] La Devboard avec l'adresse IP du relais : c'est la correction principale de cette version.

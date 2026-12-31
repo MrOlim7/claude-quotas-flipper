@@ -30,6 +30,11 @@ jobs:
       - run: git clone --depth 1 --branch v2.28.7 https://github.com/Mbed-TLS/mbedtls "$RUNNER_TEMP/mbedtls"
       - run: make -C "$RUNNER_TEMP/mbedtls" -j4 lib
       - run: MBEDTLS_DIR="$RUNNER_TEMP/mbedtls" python3 -m unittest discover -s tests -p test_certificate.py -v
+      - name: Get the network libraries of the Devboard firmware
+        run: |
+          git clone --depth 1 --branch 2.0.17 --filter=blob:none --sparse https://github.com/espressif/arduino-esp32 "$RUNNER_TEMP/arduino"
+          git -C "$RUNNER_TEMP/arduino" sparse-checkout set cores/esp32 libraries/WiFi/src libraries/HTTPClient/src libraries/WiFiClientSecure/src
+      - run: MBEDTLS_DIR="$RUNNER_TEMP/mbedtls" ARDUINO_ESP32_DIR="$RUNNER_TEMP/arduino" python3 -m unittest discover -s tests -p test_https.py -v
 
   # The real image and installer, with sample values and no Claude account.
   docker:

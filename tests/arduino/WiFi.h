@@ -1,21 +1,6 @@
 #pragma once
 #include <Arduino.h>
 #include <algorithm>
-enum { WL_CONNECTED = 3, WL_DISCONNECTED = 6 };
-enum { WIFI_OFF, WIFI_STA };
-enum {
-    WIFI_REASON_AUTH_EXPIRE = 2,
-    WIFI_REASON_ASSOC_LEAVE = 8,
-    WIFI_REASON_MIC_FAILURE = 14,
-    WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT = 15,
-    WIFI_REASON_NO_AP_FOUND = 201,
-    WIFI_REASON_AUTH_FAIL = 202,
-    WIFI_REASON_HANDSHAKE_TIMEOUT = 204,
-};
-enum arduino_event_id_t { ARDUINO_EVENT_WIFI_STA_DISCONNECTED };
-struct arduino_event_info_t {
-    struct { uint8_t reason; } wifi_sta_disconnected;
-};
 
 class IPAddress {
 public:
