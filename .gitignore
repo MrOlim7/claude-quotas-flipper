@@ -1,8 +1,30 @@
+# Settings and secrets of a relay. None of them may ever be published.
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+token
+*.token
+network.env
+relay.url
+devboard-setup/
+backups/
+claude-quotas-*.tar.gz
+.claude/
+.claude.json
+.credentials.json
+
+# Builds and tools
 .venv/
 __pycache__/
 dist/
+firmware/
 .pio/
 .ufbt/
 .vscode/
 .clang-format
+*.log

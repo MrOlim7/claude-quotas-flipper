@@ -2,11 +2,17 @@ name: claude-quotas
 
 services:
   relay:
-    build: .
+    image: claude-quotas-relay:${RELAY_TAG:-1.1.0}
+    build:
+      context: .
+      args:
+        CLAUDE_CODE_VERSION: ${RELAY_CLAUDE_VERSION:-2.1.358}
+    command: serve --bind 0.0.0.0 --interval ${RELAY_INTERVAL:-120} ${RELAY_EXTRA:-}
     restart: unless-stopped
+    init: true
     ports:
       # Address of this server on your network. Never expose this port to the internet.
-      - "${RELAY_BIND:?Set RELAY_BIND in the .env file}:8766:8766"
+      - "${RELAY_BIND:?Set RELAY_BIND in the .env file}:${RELAY_PORT:-8766}:8766"
     volumes:
       - data:/data
     read_only: true
@@ -18,6 +24,11 @@ services:
       - no-new-privileges:true
     mem_limit: 512m
     pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "3"
 
 volumes:
   data:

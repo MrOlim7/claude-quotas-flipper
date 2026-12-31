@@ -22,6 +22,46 @@ jobs:
       - run: python -m pip install -r relay/requirements.txt
       - run: python -m unittest discover -s tests -v
 
+  # Handshakes with the Mbed TLS version of the Devboard.
+  certificates:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 --branch v2.28.7 https://github.com/Mbed-TLS/mbedtls "$RUNNER_TEMP/mbedtls"
+      - run: make -C "$RUNNER_TEMP/mbedtls" -j4 lib
+      - run: MBEDTLS_DIR="$RUNNER_TEMP/mbedtls" python3 -m unittest discover -s tests -p test_certificate.py -v
+
+  # The real image and installer, with sample values and no Claude account.
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install shellcheck-py
+      - run: shellcheck install.sh
+      - run: DOCKER_TESTS=1 python -m unittest discover -s tests -p test_docker.py -v
+
+  # Draws every screen with the fonts of the firmware and looks for overlaps.
+  screens:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pillow
+      - name: Get the fonts
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/flipperdevices/flipperzero-firmware "$RUNNER_TEMP/firmware"
+          git -C "$RUNNER_TEMP/firmware" sparse-checkout set lib/u8g2
+      - run: python tools/render_screens.py "$RUNNER_TEMP/firmware" screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: screens/
+
   flipper:
     runs-on: ubuntu-latest
     strategy:
@@ -66,3 +106,27 @@ jobs:
         with:
           name: claude-quotas-devboard
           path: firmware/
+
+  # Everything to install, in one download with its checksums. Only when all the rest has passed.
+  package:
+    needs: [tests, certificates, docker, screens, flipper, devboard]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Gather the files
+        run: |
+          mkdir -p package/flipper package/devboard
+          for name in release rc momentum; do
+            cp "built/claude_quotas-$name/claude_quotas.fap" "package/flipper/claude_quotas-$name.fap"
+          done
+          cp built/claude-quotas-devboard/*.bin package/devboard/
+          git archive --prefix=claude-quotas/ --output package/claude-quotas-source.zip HEAD
+          cd package && find . -type f ! -name SHA256SUMS -printf '%P\n' | sort | xargs sha256sum > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-quotas-package
+          path: package/
