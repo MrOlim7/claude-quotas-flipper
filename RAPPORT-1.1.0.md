@@ -88,6 +88,7 @@ Fait par l'auteur du projet le 31 décembre 2026, avec le firmware corrigé.
 | Devboard avec le firmware corrigé, les deux profils conservés | Validé |
 | Claude Quotas avec la Devboard | Validé |
 | Codex Quotas avec le même firmware | Validé |
+| Application sur le firmware officiel du Flipper Zero | Validé |
 
 Le premier essai, avec le firmware précédent, avait échoué sur la régression décrite plus haut. Il utilisait un nom DNS.
 
@@ -98,7 +99,6 @@ Ces points réussissent en simulation, mais personne n'a confirmé les avoir ess
 - [ ] La Devboard avec l'**adresse IPv4** du relais, sans nom DNS.
 - [ ] La **reconnexion** après une coupure du Wi-Fi.
 - [ ] Le mode USB de la version 1.1.0 (celui de la 1.0 avait été validé sur Momentum).
-- [ ] L'application sur le firmware officiel du Flipper : le Flipper des essais est sous Momentum.
 - [ ] Les pages des limites par modèle, avec un forfait qui en a.
 - [ ] L'affichage des valeurs anciennes quand le relais s'arrête.
 

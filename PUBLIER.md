@@ -6,7 +6,7 @@ Les tests automatiques ne remplacent pas un Flipper. État pour la version 1.1.0
 
 - [x] Claude Quotas en Wi-Fi, avec le relais Docker et la Devboard.
 - [x] Codex Quotas fonctionne toujours en Wi-Fi avec le nouveau firmware de la Devboard.
-- [ ] L'application sur le **firmware officiel** du Flipper : c'est celui que visent les relecteurs du catalogue.
+- [x] L'application sur le **firmware officiel** du Flipper, celui que visent les relecteurs du catalogue.
 - [ ] USB : `relay.py usb --demo`, puis sans `--demo`. Débrancher et rebrancher le câble.
 - [ ] Les pages Gauche / Droite si ton forfait a des limites par modèle, et leur absence sinon.
 - [ ] Tous les boutons, puis quitter : qFlipper doit se reconnecter normalement.
