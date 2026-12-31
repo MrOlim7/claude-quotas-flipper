@@ -44,12 +44,12 @@ def handshake(link):
 
 def answer(link, cache):
     if cache.claim():
-        if cache.line() is None:
+        if cache.answer() is None:
             link.write(WAIT)
         cache.refresh()
         # Requests received during the reading get this same answer.
         link.reset_input_buffer()
-    link.write(cache.line() or WAIT)
+    link.write(cache.answer() or WAIT)
 
 
 def serve(link, cache, monotonic=time.monotonic):

@@ -70,7 +70,7 @@ class SessionTests(unittest.TestCase):
         while time.monotonic() < deadline:
             if select.select([self.master], [], [], 0.2)[0]:
                 line += os.read(self.master, 1)
-                if line.endswith(b"\n"):
+                if line.endswith(b"\n") and not line.splitlines()[-1].startswith(b"CL1 M"):
                     return flipper_reads(self.flipper, line)[0]
         self.fail(f"No line received, only {line!r}")
 
@@ -85,16 +85,16 @@ class SessionTests(unittest.TestCase):
     def test_reading_then_request(self):
         self.start()
         self.assertEqual(self.connect(), "wait")
-        self.assertRegex(self.next_line(), r"^reading 27 73[12]\d 64 172\d{3} 0$")
+        self.assertRegex(self.next_line(), r"^reading 27 73[12]\d 64 172\d{3} 0 \| Opus 82 172\d{3}$")
         os.write(self.master, b"noise\nCL")
         time.sleep(1)  # Longer than the serial timeout: the request arrives in two parts.
         os.write(self.master, b"1?\n")
-        self.assertRegex(self.next_line(), r"^reading 27 73[12]\d 64 172\d{3} \d$")
+        self.assertRegex(self.next_line(), r"^reading 27 73[12]\d 64 172\d{3} \d \| Opus 82 172\d{3}$")
 
     def test_demo(self):
         self.start("--demo")
         self.connect()
-        self.assertRegex(self.next_line(), r"^demo 27 73[12]\d 64 192\d{3} 0$")
+        self.assertRegex(self.next_line(), r"^demo 27 73[12]\d 64 192\d{3} 0 \| Opus 82 192\d{3} \| Sonnet 35 192\d{3}$")
 
     def test_error_has_no_value(self):
         self.start(mode="signed-out")

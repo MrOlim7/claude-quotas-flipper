@@ -8,15 +8,36 @@ ROOT = Path(__file__).resolve().parents[1]
 RELAY = ROOT / "relay"
 sys.path.insert(0, str(RELAY))
 
-# Answers like `claude --print --input-format stream-json ...`. FAKE_MODE selects the behaviour and
-# FAKE_CALLS receives one line per usage reading.
+# Answers like `claude --print --input-format stream-json ...` and `claude auth ...`. FAKE_MODE selects
+# the behaviour, FAKE_CALLS receives one line per usage reading and FAKE_LOGIN is the sign-in state.
 FAKE_CLAUDE = '''#!{python}
 import json, os, sys, time
 from datetime import datetime, timedelta, timezone
 
 mode = os.environ.get("FAKE_MODE", "")
-assert "--print" in sys.argv and "--safe-mode" in sys.argv
 assert "ANTHROPIC_API_KEY" not in os.environ and "CLAUDE_CODE_OAUTH_TOKEN" not in os.environ
+if sys.argv[1] == "auth":
+    state = os.environ.get("FAKE_LOGIN", "")
+    email = open(state).read() if state and os.path.exists(state) else ""
+    if not state and mode not in ("signed-out", "expired"):
+        email = "someone@example.com"
+    if sys.argv[2:] == ["status", "--json"]:
+        status = {{"loggedIn": bool(email), "authMethod": "claude.ai" if email else "none"}}
+        if email:
+            status.update(email=email, orgName="Private name", subscriptionType="max",
+                          loginExpiresAt=os.environ.get("FAKE_END"))
+        print(json.dumps(status))
+        sys.exit(0 if email else 1)
+    if sys.argv[2:] == ["login", "--claudeai"]:
+        if mode == "cancel":
+            sys.exit(1)
+        open(state, "w").write("other@example.com")
+    elif sys.argv[2:] == ["logout"]:
+        os.remove(state)
+    else:
+        sys.exit(2)
+    sys.exit(0)
+assert "--print" in sys.argv and "--safe-mode" in sys.argv
 if mode == "crash":
     sys.exit(1)
 started = False
@@ -42,11 +63,17 @@ for line in sys.stdin:
             "seven_day": {{"utilization": 64.0,
                           "resets_at": (moment + timedelta(days=2)).isoformat()}},
             "seven_day_opus": None,
+            "limits": [
+                {{"kind": "session", "percent": 27, "resets_at": None, "scope": None}},
+                {{"kind": "weekly_scoped", "group": "weekly", "percent": 82,
+                  "resets_at": (moment + timedelta(days=2)).isoformat(),
+                  "scope": {{"model": {{"id": None, "display_name": "Opus"}}}}}},
+            ],
         }}
         answer["response"] = {{
             "session": {{}}, "subscription_type": "max", "behaviors": None,
             "rate_limits_available": mode != "signed-out",
-            "rate_limits": None if mode in ("signed-out", "no-limits") else limits,
+            "rate_limits": None if mode in ("signed-out", "no-limits", "expired") else limits,
         }}
         if mode == "old":
             answer = {{"subtype": "error", "request_id": message["request_id"],

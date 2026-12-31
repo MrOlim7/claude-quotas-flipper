@@ -1,1 +1,3 @@
-"""Relay between Claude Code and the Claude Quotas app for Flipper Zero."""
+"""Claude Quotas relay."""
+
+__version__ = "1.1.0"
