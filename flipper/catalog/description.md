@@ -1,13 +1,13 @@
-See how much of your Claude plan is left in the current 5-hour session and for the week.
+See how much of your Claude plan is left in the current 5-hour session and for the week. When your plan has weekly limits for single models, such as Opus or Sonnet, they get their own page.
 
-- **Left / Right**: remaining or used percentage
-- **OK**: time until each limit resets
+- **Left / Right**: change page, or remaining and used when there is only one page
+- **OK**: remaining, used, then time until each limit resets
 - **Hold OK**: English or French
 - **Up**: USB or Wi-Fi
 - **Down**: ask for a new reading over Wi-Fi or USB
 - **Back**: exit
 
-When the connection is lost, the last values stay on screen with their age and the cause of the problem.
+When the connection is lost, the last values stay on screen, in grey, with their age and the cause of the problem.
 
 ## What you need
 

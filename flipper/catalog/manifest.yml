@@ -10,5 +10,6 @@ description: "@catalog/description.md"
 changelog: "@catalog/changelog.md"
 screenshots:
   - catalog/quotas.png
+  - catalog/models.png
   - catalog/used.png
   - catalog/reset.png

@@ -28,6 +28,22 @@ void canvas_draw_box(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t 
 void canvas_draw_frame(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height) {
     (void)canvas, (void)x, (void)y, (void)width, (void)height;
 }
+void canvas_draw_rframe(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    size_t height,
+    size_t radius) {
+    (void)canvas, (void)x, (void)y, (void)width, (void)height, (void)radius;
+}
+void canvas_draw_dot(Canvas* canvas, int32_t x, int32_t y) {
+    (void)canvas, (void)x, (void)y;
+}
+uint16_t canvas_string_width(Canvas* canvas, const char* text) {
+    (void)canvas, (void)text;
+    return 0;
+}
 void canvas_draw_line(Canvas* canvas, int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
     (void)canvas, (void)x1, (void)y1, (void)x2, (void)y2;
 }

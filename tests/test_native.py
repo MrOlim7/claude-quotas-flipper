@@ -28,6 +28,16 @@ class NativeTests(unittest.TestCase):
         )
         subprocess.run([str(program)], check=True)
 
+    def test_devboard_firmware(self):
+        program = self.folder / "firmware"
+        subprocess.run(
+            ["c++", "-std=c++17", "-g", "-Wall", "-Wextra", "-Werror",
+             "-I", str(ROOT / "devboard/src"), "-I", str(ROOT / "tests/arduino"),
+             str(ROOT / "tests/test_firmware.cpp"), "-o", str(program)],
+            check=True,
+        )
+        subprocess.run([str(program)], check=True)
+
 
 if __name__ == "__main__":
     unittest.main()

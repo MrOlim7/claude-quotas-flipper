@@ -25,25 +25,46 @@ static bool read_field(const char** position, int32_t minimum, int32_t maximum, 
     return true;
 }
 
+static bool read_window(const char** position, QuotaWindow* window) {
+    int32_t used;
+    int32_t reset;
+    if(!read_field(position, -1, QUOTA_MAX_PERCENT, &used) ||
+       !read_field(position, -1, QUOTA_MAX_RESET_SECONDS, &reset) || (used < 0 && reset >= 0)) {
+        return false;
+    }
+    *window = (QuotaWindow){.used_percent = used, .reset_seconds = reset};
+    return true;
+}
+
+static bool parse_model(QuotaParser* parser) {
+    const char* position = parser->line + strlen("CL1 M");
+    QuotaModel model = {0};
+    if(parser->model_count == QUOTA_MAX_MODELS || !read_window(&position, &model.window) ||
+       position[0] != ' ' || position[1] == ' ') {
+        return false;
+    }
+    const char* name = position + 1;
+    const size_t length = strlen(name);
+    if(length == 0 || length >= sizeof(model.name)) return false;
+    memcpy(model.name, name, length);
+    parser->models[parser->model_count++] = model;
+    return true;
+}
+
 static QuotaMessage parse_reading(QuotaParser* parser, bool demo) {
     const char* position = parser->line + strlen("CL1 R");
     QuotaReading reading = {.demo = demo};
 
     for(size_t i = 0; i < 2; i++) {
-        int32_t used;
-        int32_t reset;
-        if(!read_field(&position, -1, QUOTA_MAX_PERCENT, &used) ||
-           !read_field(&position, -1, QUOTA_MAX_RESET_SECONDS, &reset) ||
-           (used < 0 && reset >= 0)) {
-            return QuotaMessageNone;
-        }
-        reading.windows[i] = (QuotaWindow){.used_percent = used, .reset_seconds = reset};
+        if(!read_window(&position, &reading.windows[i])) return QuotaMessageNone;
     }
     if(!read_field(&position, 0, QUOTA_MAX_AGE_SECONDS, &reading.age_seconds) ||
        *position != '\0') {
         return QuotaMessageNone;
     }
 
+    memcpy(reading.models, parser->models, sizeof(reading.models));
+    reading.model_count = parser->model_count;
     parser->reading = reading;
     return QuotaMessageReading;
 }
@@ -69,6 +90,10 @@ static QuotaMessage parse_line(QuotaParser* parser) {
 QuotaMessage quota_parser_feed(QuotaParser* parser, uint8_t byte) {
     if(byte == '\n') {
         parser->line[parser->length] = '\0';
+        if(!parser->overflow && strncmp(parser->line, "CL1 M ", 6) == 0 && parse_model(parser)) {
+            parser->length = 0;
+            return QuotaMessageNone;
+        }
         const QuotaMessage message = parser->overflow ? QuotaMessageNone : parse_line(parser);
         quota_parser_reset(parser);
         return message;
@@ -84,4 +109,6 @@ QuotaMessage quota_parser_feed(QuotaParser* parser, uint8_t byte) {
 void quota_parser_reset(QuotaParser* parser) {
     parser->length = 0;
     parser->overflow = false;
+    parser->model_count = 0;
+    memset(parser->models, 0, sizeof(parser->models));
 }

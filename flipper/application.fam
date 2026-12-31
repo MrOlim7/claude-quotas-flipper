@@ -5,9 +5,9 @@ App(
     entry_point="claude_quotas_app",
     stack_size=3 * 1024,
     fap_category="Tools",
-    fap_version="1.0",
+    fap_version="1.1",
     fap_author="MrOlim7",
     fap_icon="quota.png",
-    fap_description="Claude 5-hour and weekly usage limits",
+    fap_description="Claude 5-hour, weekly and per-model usage limits",
     fap_weburl="https://github.com/MrOlim7/claude-quotas-flipper",
 )

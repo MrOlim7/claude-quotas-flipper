@@ -23,4 +23,13 @@ void canvas_draw_str_aligned(
     const char* text);
 void canvas_draw_box(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
 void canvas_draw_frame(Canvas* canvas, int32_t x, int32_t y, size_t width, size_t height);
+void canvas_draw_rframe(
+    Canvas* canvas,
+    int32_t x,
+    int32_t y,
+    size_t width,
+    size_t height,
+    size_t radius);
+void canvas_draw_dot(Canvas* canvas, int32_t x, int32_t y);
+uint16_t canvas_string_width(Canvas* canvas, const char* text);
 void canvas_draw_line(Canvas* canvas, int32_t x1, int32_t y1, int32_t x2, int32_t y2);

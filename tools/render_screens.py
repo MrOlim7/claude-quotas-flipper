@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the app's screens on a computer and check that no text overlaps.
+"""Draw the app's screens on a computer and check that nothing overlaps.
 
     git clone --depth 1 https://github.com/flipperdevices/flipperzero-firmware
     python tools/render_screens.py flipperzero-firmware <output folder>

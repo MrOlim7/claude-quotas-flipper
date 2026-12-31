@@ -17,7 +17,8 @@
 /* CDC 0 stays the Flipper console, CDC 1 carries the quotas. */
 #define USB_DATA_PORT  1
 #define UART_BAUD_RATE 115200
-#define RX_BUFFER_SIZE 128
+/* A whole answer with its model lines. */
+#define RX_BUFFER_SIZE 256
 
 #define POLL_SECONDS  30
 #define RETRY_SECONDS 5
@@ -33,13 +34,14 @@
 typedef enum {
     QuotaEventExit = 1U << 0,
     QuotaEventDetails = 1U << 1,
-    QuotaEventPercent = 1U << 2,
+    QuotaEventPrevious = 1U << 2,
+    QuotaEventNext = 1U << 8,
     QuotaEventLanguage = 1U << 3,
     QuotaEventTransport = 1U << 4,
     QuotaEventRefresh = 1U << 5,
     QuotaEventRx = 1U << 6,
     QuotaEventUsbState = 1U << 7,
-    QuotaEventAll = (1U << 8) - 1,
+    QuotaEventAll = (1U << 9) - 1,
 } QuotaEvent;
 
 typedef struct {
@@ -94,8 +96,10 @@ static void input_callback(InputEvent* input, void* context) {
             event = QuotaEventDetails;
             break;
         case InputKeyLeft:
+            event = QuotaEventPrevious;
+            break;
         case InputKeyRight:
-            event = QuotaEventPercent;
+            event = QuotaEventNext;
             break;
         case InputKeyUp:
             event = QuotaEventTransport;
@@ -214,7 +218,7 @@ static void transport_send(QuotaApp* app, const char* line) {
 
 static size_t transport_receive(QuotaApp* app, uint8_t* data, size_t size) {
     if(app->state.wifi) return furi_stream_buffer_receive(app->uart_stream, data, size, 0);
-    return furi_hal_cdc_receive(USB_DATA_PORT, data, MIN(size, (size_t)CDC_DATA_SZ));
+    return furi_hal_cdc_receive(USB_DATA_PORT, data, size);
 }
 
 /* App logic. */
@@ -246,11 +250,15 @@ static void handle_message(QuotaApp* app, QuotaMessage message) {
 }
 
 static void receive(QuotaApp* app) {
-    uint8_t data[RX_BUFFER_SIZE];
-    const size_t count = transport_receive(app, data, sizeof(data));
-    for(size_t i = 0; i < count; i++) {
-        handle_message(app, quota_parser_feed(&app->parser, data[i]));
-    }
+    uint8_t data[CDC_DATA_SZ];
+    size_t count;
+    do {
+        count = transport_receive(app, data, sizeof(data));
+        for(size_t i = 0; i < count; i++) {
+            handle_message(app, quota_parser_feed(&app->parser, data[i]));
+        }
+        // A USB packet raises its own event. The UART buffer can hold more than one read.
+    } while(app->state.wifi && count == sizeof(data));
 }
 
 static void update_link(QuotaApp* app) {
@@ -302,21 +310,41 @@ static void refresh_view(QuotaApp* app) {
     view_port_update(app->view_port);
 }
 
+static void next_view(QuotaState* state) {
+    // OK goes through the remaining part, the used part, then the time until reset.
+    if(state->details) {
+        state->details = false;
+        state->show_used = false;
+    } else if(state->show_used) {
+        state->details = true;
+    } else {
+        state->show_used = true;
+    }
+}
+
+static void change_page(QuotaState* state, bool forward) {
+    const uint8_t pages = quota_view_pages(state);
+    if(pages > 1) {
+        // The page on screen, in case the last reading has fewer of them.
+        const uint8_t page = state->page < pages ? state->page : 0;
+        state->page = (page + (forward ? 1 : pages - 1)) % pages;
+    } else if(state->details) {
+        // A single page: Left and Right change the percentage, as in version 1.0.
+        state->details = false;
+    } else {
+        state->show_used = !state->show_used;
+    }
+}
+
 static void quota_app_run(QuotaApp* app) {
     uint32_t events = 0;
     transport_start(app);
 
     while(!(events & QuotaEventExit)) {
-        if(events & QuotaEventDetails) app->state.details = !app->state.details;
+        if(events & QuotaEventDetails) next_view(&app->state);
         if(events & QuotaEventLanguage) app->state.french = !app->state.french;
-        if(events & QuotaEventPercent) {
-            // From the countdowns, come back to the percentages without changing them.
-            if(app->state.details) {
-                app->state.details = false;
-            } else {
-                app->state.show_used = !app->state.show_used;
-            }
-        }
+        if(events & QuotaEventPrevious) change_page(&app->state, false);
+        if(events & QuotaEventNext) change_page(&app->state, true);
         if(events & QuotaEventTransport) {
             transport_stop(app);
             app->state.wifi = !app->state.wifi;

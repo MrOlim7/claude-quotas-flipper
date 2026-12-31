@@ -180,10 +180,10 @@ size_t furi_stream_buffer_send(FuriStreamBuffer* stream, const void* data, size_
 }
 size_t furi_stream_buffer_receive(FuriStreamBuffer* stream, void* data, size_t size, uint32_t t) {
     (void)t;
-    CHECK(size >= stream->used);
-    const size_t count = stream->used;
+    const size_t count = size < stream->used ? size : stream->used;
     memcpy(data, stream->data, count);
-    stream->used = 0;
+    stream->used -= count;
+    memmove(stream->data, stream->data + count, stream->used);
     return count;
 }
 int furi_stream_buffer_reset(FuriStreamBuffer* stream) {
@@ -333,11 +333,11 @@ bool saved_struct_save(
 static bool usb_scenario(void) {
     switch(step) {
     case 1:
-        CHECK_STATUS("Close qFlipper", "OK Reset");
+        CHECK_STATUS("Close qFlipper", "OK Used");
         usb_locked = false;
         return true;
     case 2:
-        CHECK_STATUS("Start PC relay", "OK Reset");
+        CHECK_STATUS("Start PC relay", "OK Used");
         CHECK(take_sent()[0] == '\0');
         usb_set_lines(CdcCtrlLineDTR);
         return true;
@@ -346,18 +346,18 @@ static bool usb_scenario(void) {
         return true;
     case 4:
         CHECK(strcmp(take_sent(), "CL1 READY\n") == 0);
-        CHECK_STATUS("Please wait...", "OK Reset");
+        CHECK_STATUS("Please wait...", "OK Used");
         usb_receive("CL1 W\n");
         return true;
     case 5:
-        CHECK_STATUS("Please wait...", "OK Reset");
+        CHECK_STATUS("Please wait...", "OK Used");
         usb_receive("CL1 R 27 7320 6");
         return true;
     case 6:
         usb_receive("4 192300 0\n");
         return true;
     case 7:
-        CHECK_STATUS("Live via USB", "OK Reset");
+        CHECK_STATUS("Live via USB", "OK Used");
         CHECK(strcmp(app->view.rows[0].value, "73%") == 0);
         CHECK(take_sent()[0] == '\0');
         redraws = 0;
@@ -403,7 +403,7 @@ static bool usb_scenario(void) {
         usb_receive(DEMO_LINE);
         return true;
     case 16:
-        CHECK_STATUS("Live via USB", "OK Reset");
+        CHECK_STATUS("Live via USB", "OK Used");
         // A relay that hangs without closing the port.
         pass_seconds(LINK_SECONDS);
         return true;
@@ -427,7 +427,7 @@ static bool usb_reopen_scenario(void) {
         usb_receive(DEMO_LINE "CL1 R 1 2");
         return true;
     case 3:
-        CHECK_STATUS("Live via USB", "OK Reset");
+        CHECK_STATUS("Live via USB", "OK Used");
         usb_set_lines(0);
         return true;
     case 4:
@@ -452,7 +452,7 @@ static bool wifi_scenario(void) {
         press(InputKeyUp, InputTypeShort);
         return true;
     case 2:
-        CHECK_STATUS("GPIO busy", "OK Reset");
+        CHECK_STATUS("GPIO busy", "OK Used");
         uart_busy = false;
         return true;
     case 3:
@@ -460,22 +460,22 @@ static bool wifi_scenario(void) {
     case 4:
         // The first request goes out as soon as the port is open.
         CHECK(strcmp(take_sent(), "CL1?\n") == 0);
-        CHECK_STATUS("Please wait...", "OK Reset");
+        CHECK_STATUS("Please wait...", "OK Used");
         pass_seconds(GRACE_SECONDS);
         return true;
     case 5:
         return true;
     case 6:
-        CHECK_STATUS("No Devboard", "OK Reset");
+        CHECK_STATUS("No Devboard", "OK Used");
         take_sent();
         uart_receive("ESP-ROM:esp32s2\r\nboot\nCL1 W\n");
         return true;
     case 7:
-        CHECK_STATUS("Please wait...", "OK Reset");
+        CHECK_STATUS("Please wait...", "OK Used");
         uart_receive("CL1 E 2\n");
         return true;
     case 8:
-        CHECK_STATUS("No Wi-Fi", "OK Reset");
+        CHECK_STATUS("No Wi-Fi", "OK Used");
         take_sent();
         pass_seconds(RETRY_SECONDS);
         return true;
@@ -486,7 +486,7 @@ static bool wifi_scenario(void) {
         uart_receive(DEMO_LINE);
         return true;
     case 11:
-        CHECK_STATUS("Live via Wi-Fi", "OK Reset");
+        CHECK_STATUS("Live via Wi-Fi", "OK Used");
         pass_seconds(200);
         return true;
     case 12:
@@ -497,16 +497,17 @@ static bool wifi_scenario(void) {
         uart_receive(DEMO_LINE);
         return true;
     case 14:
-        CHECK_STATUS("Live via Wi-Fi", "OK Reset");
+        CHECK_STATUS("Live via Wi-Fi", "OK Used");
         press(InputKeyOk, InputTypeShort);
         return true;
     case 15:
-        CHECK(strcmp(app->view.title, "Time to reset") == 0);
-        press(InputKeyLeft, InputTypeShort);
+        CHECK(strcmp(app->view.mode, "Used") == 0);
+        press(InputKeyOk, InputTypeShort);
         return true;
     case 16:
-        CHECK(strcmp(app->view.mode, "Remaining") == 0);
-        press(InputKeyRight, InputTypeShort);
+        CHECK(strcmp(app->view.mode, "Resets in") == 0);
+        // With a single page, the arrows change the percentage.
+        press(InputKeyLeft, InputTypeShort);
         return true;
     case 17:
         CHECK(strcmp(app->view.mode, "Used") == 0);
@@ -522,6 +523,46 @@ static bool wifi_scenario(void) {
         CHECK(strcmp(app->view.rows[0].value, "--") == 0);
         press(InputKeyUp, InputTypeShort);
         return true;
+    }
+    return false;
+}
+
+/* The longest answer arrives in one go: it must fit in the buffer and be read to the end. */
+#define MODEL_LINES                                                                      \
+    "CL1 M 100 864000 Model Nr One\nCL1 M 100 864000 Model Nr Two\n"                     \
+    "CL1 M 100 864000 Model Three!\nCL1 M 35 60 Sonnet\n"
+
+static bool pages_scenario(void) {
+    switch(step) {
+    case 1:
+        uart_receive("CL1 W\n" MODEL_LINES DEMO_LINE);
+        return true;
+    case 2:
+        CHECK_STATUS("Direct Wi-Fi", "OK Reset");
+        CHECK(app->view.pages == 3 && app->view.page == 0);
+        press(InputKeyLeft, InputTypeShort);
+        return true;
+    case 3:
+        CHECK(app->view.page == 2);
+        CHECK(strcmp(app->view.rows[1].label, "Sonnet") == 0);
+        CHECK(strcmp(app->view.rows[1].value, "35%") == 0);
+        press(InputKeyRight, InputTypeShort);
+        return true;
+    case 4:
+        CHECK(app->view.page == 0);
+        press(InputKeyRight, InputTypeShort);
+        return true;
+    case 5:
+        CHECK(app->view.page == 1);
+        CHECK(strcmp(app->view.rows[0].label, "Model Nr One") == 0);
+        CHECK(strcmp(app->view.mode, "Utilise") == 0);
+        // The plan has changed: these limits are gone.
+        uart_receive(DEMO_LINE);
+        return true;
+    case 6:
+        CHECK(app->view.pages == 1 && app->view.page == 0);
+        CHECK(strcmp(app->view.rows[0].label, "Session 5 h") == 0);
+        return false;
     }
     return false;
 }
@@ -560,6 +601,7 @@ int main(void) {
     run("wifi", wifi_scenario, UINT32_MAX - 100000);
     CHECK(saves == 2 && saved_settings.wifi && saved_settings.french && saved_settings.show_used);
     run("saved settings", saved_scenario, 5000);
+    run("pages", pages_scenario, 5000);
     CHECK(saves == 2); // Nothing to write.
 
     // Leaving while the port is still refused must also restore everything.
