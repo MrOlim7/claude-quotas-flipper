@@ -32,7 +32,7 @@ La langue, le type de pourcentage et le mode USB/Wi-Fi sont gardés d'un lanceme
 
 ## Mode USB
 
-1. Installe l'application depuis le catalogue Flipper quand elle y sera publiée. En attendant, compile-la (voir plus bas) et copie `claude_quotas.fap` dans `SD Card/apps/Tools` avec qFlipper.
+1. Installe l'application depuis le catalogue Flipper quand elle y sera publiée. En attendant, copie `claude_quotas.fap` dans `SD Card/apps/Tools` avec qFlipper : sur **Momentum mntm-012**, prends le fichier déjà compilé [momentum/claude_quotas.fap](momentum/claude_quotas.fap) ; sur le firmware officiel, compile-la (voir plus bas).
 2. Sur le PC, connecte-toi avec `claude auth login`, puis dans le dossier `relay` :
 
 ```sh
@@ -144,6 +144,12 @@ Flipper **éteint**, branche la Devboard. Allume-le, ouvre Claude Quotas et appu
 cd flipper && ufbt                                   # dist/claude_quotas.fap
 pio run -d devboard                                  # firmware de la Devboard
 python -m unittest discover -s tests -v              # avec pyserial et un compilateur C/C++
+```
+
+Pour Momentum, charge son SDK une fois avant de lancer `ufbt`. Si le Flipper affiche « App too new », l'application a été compilée pour une autre version du firmware : prends le SDK de la tienne.
+
+```sh
+ufbt update --hw-target=f7 --url=https://github.com/Next-Flip/Momentum-Firmware/releases/download/mntm-012/flipper-z-f7-sdk-mntm-012.zip
 ```
 
 Pour publier l'application : [PUBLIER.md](PUBLIER.md). Licence : [GPL-3.0](LICENSE).

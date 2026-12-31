@@ -38,7 +38,7 @@ Language, percentage and USB/Wi-Fi are kept between launches. When something bre
 
 ## USB
 
-1. Install the app from the Flipper Apps Catalog once it is published there. Until then, build it (see below) and copy `claude_quotas.fap` to `SD Card/apps/Tools` with qFlipper.
+1. Install the app from the Flipper Apps Catalog once it is published there. Until then, copy `claude_quotas.fap` to `SD Card/apps/Tools` with qFlipper: on **Momentum mntm-012**, take the ready-made [momentum/claude_quotas.fap](momentum/claude_quotas.fap); on the official firmware, build it (see below).
 2. On the computer, sign in with `claude auth login`, then run in the `relay` folder:
 
 ```sh
@@ -145,6 +145,12 @@ With the Flipper **off**, plug in the Devboard. Turn it on, open Claude Quotas a
 cd flipper && ufbt                                   # dist/claude_quotas.fap
 pio run -d devboard                                  # Devboard firmware
 python -m unittest discover -s tests -v              # needs pyserial and a C/C++ compiler
+```
+
+For Momentum, load its SDK once before running `ufbt`. If the Flipper says "App too new", the app was built for another firmware version: use the SDK of yours.
+
+```sh
+ufbt update --hw-target=f7 --url=https://github.com/Next-Flip/Momentum-Firmware/releases/download/mntm-012/flipper-z-f7-sdk-mntm-012.zip
 ```
 
 The tests run the app's own loop, parser and screen logic on a computer, with a simulated Flipper, a fake `claude`, a virtual serial port and real local HTTPS. `tools/render_screens.py` draws the screens above and checks that no text overlaps in any state.

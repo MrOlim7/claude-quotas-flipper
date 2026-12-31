@@ -30,4 +30,4 @@ python3 tools/bundle.py --nolint applications/Tools/claude_quotas/manifest.yml b
 
 Dans le modèle de pull request, garde la liste du relecteur et remplis honnêtement la partie **AI usage disclosure** : ce code a été écrit avec Claude.
 
-Pour une mise à jour, augmente `fap_version` dans `application.fam`, complète `catalog/changelog.md` et change `commit_sha`.
+Pour une mise à jour, augmente `fap_version` dans `application.fam`, complète `catalog/changelog.md` et change `commit_sha`. Recompile aussi `momentum/claude_quotas.fap` avec le SDK de Momentum.
