@@ -2,15 +2,17 @@
 
 ## 1. Essayer sur le vrai matériel
 
-Les tests automatiques ne remplacent pas un Flipper. À vérifier avant l'envoi :
+Les tests automatiques ne remplacent pas un Flipper. État pour la version 1.1.0 (détails dans [RAPPORT-1.1.0.md](RAPPORT-1.1.0.md)) :
 
+- [x] Claude Quotas en Wi-Fi, avec le relais Docker et la Devboard.
+- [x] Codex Quotas fonctionne toujours en Wi-Fi avec le nouveau firmware de la Devboard.
+- [ ] L'application sur le **firmware officiel** du Flipper : c'est celui que visent les relecteurs du catalogue.
 - [ ] USB : `relay.py usb --demo`, puis sans `--demo`. Débrancher et rebrancher le câble.
 - [ ] Les pages Gauche / Droite si ton forfait a des limites par modèle, et leur absence sinon.
 - [ ] Tous les boutons, puis quitter : qFlipper doit se reconnecter normalement.
-- [ ] Wi-Fi : `relay.py board test`, puis valeurs réelles, puis arrêter le relais. L'âge et la cause doivent s'afficher.
+- [ ] Arrêter le relais pendant l'affichage. L'âge et la cause doivent s'afficher.
 - [ ] Wi-Fi avec l'**adresse IP** du relais, et pas seulement un nom DNS.
 - [ ] Couper puis rétablir le Wi-Fi : la carte doit se reconnecter seule.
-- [ ] Codex Quotas fonctionne toujours en Wi-Fi avec le nouveau firmware de la Devboard.
 
 ## 2. Captures d'écran
 
@@ -20,7 +22,7 @@ Les vraies captures restent préférables, et elles sont possibles en **mode Wi-
 
 ## 3. Envoyer
 
-1. Vérifie que le dépôt est public, que la version est fusionnée dans `main` et que le [workflow Build](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml) est vert. Son artefact `claude-quotas-package` contient les fichiers compilés et leurs sommes de contrôle.
+1. Vérifie que le dépôt est public, que la version est fusionnée dans `main` et que le [workflow Build](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml) est vert. La [version publiée](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest) contient les fichiers compilés et leurs sommes de contrôle.
 2. Dans ton fork de [flipper-application-catalog](https://github.com/flipperdevices/flipper-application-catalog), crée une branche `mrolim7/claude_quotas_1.1`.
 3. Copie `flipper/catalog/manifest.yml` vers `applications/Tools/claude_quotas/manifest.yml` et mets dans `commit_sha` le résultat complet de `git rev-parse origin/main`.
 4. Valide, puis ouvre la pull request :

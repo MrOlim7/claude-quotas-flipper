@@ -16,6 +16,8 @@ The app shows values sent by a small open source relay that you run yourself. Th
 - **USB**: a computer and a data cable. Close qFlipper before you open the app.
 - **Wi-Fi** (optional): the official Wi-Fi Devboard with the firmware of this project, and the relay on a computer or home server of your network.
 
+The same Devboard firmware also serves [Codex Quotas](https://github.com/MrOlim7/codex-quotas-flipper), so one board is enough for both apps.
+
 Read the [installation guide](https://github.com/MrOlim7/claude-quotas-flipper) to set it up.
 
 Unofficial community app, not affiliated with or endorsed by Anthropic.

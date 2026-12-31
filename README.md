@@ -8,6 +8,10 @@ See what is left of your Claude plan on a Flipper Zero: the current **5-hour ses
 | --- | --- | --- | --- |
 | ![Remaining](flipper/catalog/quotas.png) | ![Models](flipper/catalog/models.png) | ![Used](flipper/catalog/used.png) | ![Reset](flipper/catalog/reset.png) |
 
+**[Download the latest release](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest)**: apps, Devboard firmware and checksums.
+
+**Works with [Codex Quotas](https://github.com/MrOlim7/codex-quotas-flipper)**, the same kind of app for ChatGPT and Codex. One Devboard with this firmware serves both apps, each with its own relay and settings: switch between them without flashing the board again.
+
 Unofficial community app, not affiliated with or endorsed by Anthropic.
 
 ## How it works
@@ -39,7 +43,7 @@ Language, percentage and USB/Wi-Fi are kept between launches. When something bre
 
 ## USB
 
-1. Install the app from the Flipper Apps Catalog once it is published there. Until then, copy `claude_quotas.fap` to `SD Card/apps/Tools` with qFlipper: on **Momentum mntm-012**, take the ready-made [momentum/claude_quotas.fap](momentum/claude_quotas.fap); on the official firmware, take the `claude_quotas-release` artifact of the [Build workflow](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml) or build it (see below).
+1. Install the app from the Flipper Apps Catalog once it is published there. Until then, copy `claude_quotas.fap` to `SD Card/apps/Tools` with qFlipper: on **Momentum mntm-012**, take the ready-made [momentum/claude_quotas.fap](momentum/claude_quotas.fap); on the official firmware, take `claude_quotas-official.fap` from the [latest release](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest), rename it to `claude_quotas.fap`, or build it (see below).
 2. On the computer, run in the `relay` folder:
 
 ```sh
@@ -121,13 +125,15 @@ sudo loginctl enable-linger "$USER"   # start at boot
 | `.local` name | Depends on the network, not tested | Depends on the network, not tested |
 | IPv6 address | Not supported | Not supported |
 
+A DNS name has been tried on a real Devboard. The IPv4 rows are verified with the same network libraries on a computer, not yet on a board.
+
 The simplest is the IPv4 address with a fixed lease in your router. `init --host` can be repeated to allow several addresses and names in one certificate.
 
 ### 2. Devboard
 
 This firmware also serves [**Codex Quotas**](https://github.com/MrOlim7/codex-quotas-flipper). Each app has its own settings on the board: flashing keeps the Codex ones, and Claude Quotas still needs its own `provision` below.
 
-Get the four `.bin` files from the `claude-quotas-devboard` artifact of the [Build workflow](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml), or build them. Unplug the board from the Flipper, connect it to the computer, hold **BOOT**, press **RESET**, release **BOOT**, then:
+Get the four `.bin` files from the [latest release](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest), or build them. Unplug the board from the Flipper, connect it to the computer, hold **BOOT**, press **RESET**, release **BOOT**, then:
 
 ```sh
 .venv/bin/python -m pip install 'esptool>=5,<6'

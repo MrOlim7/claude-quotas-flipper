@@ -78,15 +78,29 @@ Le premier firmware 1.1.0 ouvrait et vérifiait bien la connexion, puis `relay.p
 
 Application : 5,6 Ko de code, fichier de 13 Ko (11 Ko en 1.0).
 
-## 6. Pas vérifié
+## 6. Essai sur le vrai matériel
 
-**Le firmware corrigé n'a pas encore été essayé sur une vraie carte.** Le premier essai matériel, avec le firmware précédent, a montré que le relais Docker fonctionne, que les deux profils sont conservés, et que le Wi-Fi, l'heure, le DNS et le certificat sont acceptés. Il s'est arrêté sur la régression décrite plus haut. Reste à essayer :
+Fait par l'auteur du projet le 31 décembre 2026, avec le firmware corrigé.
 
-- [ ] USB et Wi-Fi sur le vrai Flipper, tous les boutons, sortie propre.
-- [ ] La Devboard avec l'adresse IP du relais : c'est la correction principale de cette version.
-- [ ] `relay.py board test`, puis une coupure et un retour du Wi-Fi.
-- [ ] Codex Quotas en Wi-Fi avec le nouveau firmware.
-- [ ] La connexion d'un vrai compte par `install.sh`, et les limites par modèle de ton forfait.
+| Vérification | Résultat |
+| --- | --- |
+| Relais Docker 1.1.0 | Validé |
+| Devboard avec le firmware corrigé, les deux profils conservés | Validé |
+| Claude Quotas avec la Devboard | Validé |
+| Codex Quotas avec le même firmware | Validé |
+
+Le premier essai, avec le firmware précédent, avait échoué sur la régression décrite plus haut. Il utilisait un nom DNS.
+
+### Pas encore validé sur le matériel
+
+Ces points réussissent en simulation, mais personne n'a confirmé les avoir essayés sur une vraie carte ou un vrai Flipper :
+
+- [ ] La Devboard avec l'**adresse IPv4** du relais, sans nom DNS.
+- [ ] La **reconnexion** après une coupure du Wi-Fi.
+- [ ] Le mode USB de la version 1.1.0 (celui de la 1.0 avait été validé sur Momentum).
+- [ ] L'application sur le firmware officiel du Flipper : le Flipper des essais est sous Momentum.
+- [ ] Les pages des limites par modèle, avec un forfait qui en a.
+- [ ] L'affichage des valeurs anciennes quand le relais s'arrête.
 
 ## 7. Limites restantes
 

@@ -4,6 +4,10 @@ Affiche ce qu'il reste de ton forfait Claude sur le Flipper Zero : la **session 
 
 [Journal des versions](CHANGELOG.md) (en anglais) · [Mise à jour depuis la 1.0](#mise-à-jour-depuis-la-10) · [Rapport de la 1.1.0](RAPPORT-1.1.0.md)
 
+**[Télécharger la dernière version](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest)** : applications, firmware de la Devboard et sommes de contrôle.
+
+**Compatible avec [Codex Quotas](https://github.com/MrOlim7/codex-quotas-flipper)**, la même application pour ChatGPT et Codex. Une seule Devboard avec ce firmware sert les deux applications, chacune avec son relais et ses réglages : on passe de l'une à l'autre sans reflasher la carte.
+
 Application communautaire non officielle, sans lien avec Anthropic.
 
 ## Comment ça marche
@@ -35,7 +39,7 @@ La langue, le type de pourcentage et le mode USB/Wi-Fi sont gardés d'un lanceme
 
 ## Mode USB
 
-1. Installe l'application depuis le catalogue Flipper quand elle y sera publiée. En attendant, copie `claude_quotas.fap` dans `SD Card/apps/Tools` avec qFlipper : sur **Momentum mntm-012**, prends le fichier déjà compilé [momentum/claude_quotas.fap](momentum/claude_quotas.fap) ; sur le firmware officiel, prends l'artefact `claude_quotas-release` du [workflow Build](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml) ou compile-la (voir plus bas).
+1. Installe l'application depuis le catalogue Flipper quand elle y sera publiée. En attendant, copie `claude_quotas.fap` dans `SD Card/apps/Tools` avec qFlipper : sur **Momentum mntm-012**, prends le fichier déjà compilé [momentum/claude_quotas.fap](momentum/claude_quotas.fap) ; sur le firmware officiel, prends `claude_quotas-official.fap` dans la [dernière version](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest) et renomme-le `claude_quotas.fap`, ou compile-la (voir plus bas).
 2. Sur le PC, dans le dossier `relay` :
 
 ```sh
@@ -117,13 +121,15 @@ sudo loginctl enable-linger "$USER"   # démarrage avec la machine
 | Nom en `.local` | Dépend du réseau, non testé | Dépend du réseau, non testé |
 | Adresse IPv6 | Non prise en charge | Non prise en charge |
 
+Le nom DNS a été essayé sur une vraie Devboard. Les lignes IPv4 sont vérifiées avec les mêmes bibliothèques réseau sur un ordinateur, pas encore sur une carte.
+
 Le plus simple est l'adresse IPv4, réservée dans ton routeur. `init --host` peut être répété pour autoriser plusieurs adresses et noms dans un même certificat.
 
 ### 2. La Devboard
 
 Ce firmware sert aussi [**Codex Quotas**](https://github.com/MrOlim7/codex-quotas-flipper). Chaque application a ses propres réglages sur la carte : flasher conserve ceux de Codex, et Claude Quotas a besoin de sa propre configuration avec `provision`, ci-dessous.
 
-Récupère les quatre fichiers `.bin` dans l'artefact `claude-quotas-devboard` du [workflow Build](https://github.com/MrOlim7/claude-quotas-flipper/actions/workflows/build.yml), ou compile-les. Débranche la carte du Flipper, connecte-la au PC, maintiens **BOOT**, appuie sur **RESET**, relâche **BOOT**, puis :
+Récupère les quatre fichiers `.bin` dans la [dernière version](https://github.com/MrOlim7/claude-quotas-flipper/releases/latest), ou compile-les. Débranche la carte du Flipper, connecte-la au PC, maintiens **BOOT**, appuie sur **RESET**, relâche **BOOT**, puis :
 
 ```sh
 .venv/bin/python -m pip install 'esptool>=5,<6'
